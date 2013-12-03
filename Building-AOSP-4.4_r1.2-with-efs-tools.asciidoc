@@ -1,0 +1,118 @@
+Follow these steps in order to build libefs for Nexus4:
+
+1. Go to the AOSP Downloading page: http://source.android.com/source/downloading.html and follow the first two steps from there to install and initialize the Google Repo Client:
+
+1.1 Make sure you have a bin/ directory in your home directory and that it is included in your path:
+----
+$ mkdir ~/bin
+$ PATH=~/bin:$PATH
+----
+1.2 Download the Repo tool and ensure that it is executable:
+----
+$ curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/grepo
+$ chmod a+x ~/bin/grepo
+----
+2. Create a folder called nexus4_kernel and clone inside it the kernel project for Nexus 4. After the kernel has been cloned, checkout to android-msm-mako-3.4-kitkat-mr0.
+----
+$ git clone https://android.googlesource.com/kernel/msm.git nexus4_kernel
+$ git checkout android-msm-mako-3.4-kitkat-mr0
+----		
+3. Create a folder called Nexus4:
+----
+$ mkdir Nexus4
+$ cd Nexus4
+----
+4. Initialize the repository inside Nexus4 folder and sync it: 
+----
+$ grepo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
+$ grepo sync -j8
+----
+5. After the Nexus4 tree has been synced, download inside it the following drivers for Nexus 4 (https://developers.google.com/android/nexus/drivers#makokrt16s), unzip and run them:
+----
+$ wget https://dl.google.com/dl/android/aosp/broadcom-mako-krt16s-f54c9ff9.tgz
+$ wget https://dl.google.com/dl/android/aosp/lge-mako-krt16s-23ef7d53.tgz
+$ wget https://dl.google.com/dl/android/aosp/qcom-mako-krt16s-cc4bd932.tgz
+$ tar -xvf broadcom-mako-krt16s-f54c9ff9.tgz && tar -xvf lge-mako-krt16s-23ef7d53.tgz && tar -xvf qcom-mako-krt16s-cc4bd932.tgz
+$ chmod a+x extract-*
+$ ./extract-broadcom-mako.sh && ./extract-lge-mako.sh && ./extract-qcom-mako.sh
+----
+6. After all the drivers have been copied inside the /vendor/ folder, source the tree, lunch full_mako-eng and build it:
+		$ source build/envsetup.sh
+		$ lunch full_mako-eng
+		$ make -j8
+	
+7. Enable the Nexus 4 device for your Linux machine:
+	7.1 Connect the device using an USB cable and issue the following commands:
+		$ adb reboot bootloader
+	Wait for the phone to reboot in bootloader then issue the following command:
+		$ lsusb
+	7.2 You will see a list of USB devices. Among them, find: the Google Inc. device and save the ID: (e.g 18d1:4ee2)
+	7.3 Edit the udev adding the proper rules:
+		$ sudo gedit /etc/udev/rules.d/70-persistent-net.rules
+		#LG - Nexus 4 18d1:4ee2
+		SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0666"
+	7.4 Restart udev:
+		$ sudo service udev restart
+	7.5 Unplug and plug again the device and run the following command:
+		$ fastboot devices
+	You should be able to see the List of devices attached, containing the Nexus 4 phone's serial number.
+
+8. Flash the image on the device
+		$ cd $OUT
+	You should be entered in: Nexus4/out/target/product/mako
+		$ fastboot -w flashall
+		
+	The phone should be flashed properly and rebooted. At this point you have installed a vanilla KitKat image on a Nexus 4 phone.
+	
+9. Get efs-tools
+	9.1 Log in to github.com and search for Ecryptfs-tools project (link: https://github.com/catalinionita/Ecryptfs-Tools-for-Android)
+	9.2  Create a folder outside Nexus4 (e.g. git_efstools) and enter it.
+		$ mkdir git_efstools
+		$ cd git_efstools
+	9.3 Clone the project in this folder:
+		$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git
+	9.4 Move the folder to Nexus4/external/efs-tools and build efs-tools
+		$ mv Ecryptfs-Tools-for-Android ../Nexus4/external/efs-tools
+		$ cd ../Nexus4
+		$ make efs-tools
+	
+10. Build ecryptfs inside the kernel and write it on the device
+	10.1 Copy the following patch inside the nexus4_kernel (created at step 2)
+		$ cp /Nexus4/external/efs-tools/integration/kernel/mako/enable-ecryptfs-kernel-module-for-nexus4.patch /nexus4_kernel
+		$ cd nexus4_kernel
+		$ git apply enable-ecryptfs-kernel-module-for-nexus4.patch
+		$ export CROSS_COMPILE=/Nexus4/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.7/bin/arm-linux-androideabi- 
+		$ export ARCH=arm
+		$ make mako_defconfig
+		$ make -j8
+		
+	Output: /nexus4_kernel/arch/arm/boot/zImage
+	10.2 Copy this zImage over the Nexus4 kernel
+		$ cp /nexus4_kernel/arch/arm/boot/zImage /Nexus4/out/target/product/mako/kernel
+		$ cd /Nexus4
+		$ make -j8
+	10.3 After the build has been finished successfully, rewrite the image on the device:
+		$ adb reboot bootloader
+		$ cd $OUT
+		$ fastboot -w flashall
+	10.4 After the rebooting process has finished enter the device with adb shell and issue the following command:
+		$ adb shell
+		$ cat proc/kalsyms | grep ecryptfs
+		$ exit
+		You should see output containing ecryptfs_.
+	10.5 Run the efs-tools tests in order to verify if everything works fine.
+		$ cd /Nexus4/external/efs-tools/test
+		$ ./testsuite.sh
+		
+11. Add the UI patches for efs-tools
+	11.1 Go to the efs-tools folder inside the /Nexus4 folder and get all the patches
+		$ cd /Nexus4/external/efs-tools/
+		$ git pull
+		$ croot
+	11.2 Apply the patches
+		$ external/efs-tools/integration/apply_patches.sh
+		$ make -j8
+	11.3 Write the latest image on the device
+		$ adb reboot bootloader
+		$ cd $OUT
+		$ fastboot -w flashall
