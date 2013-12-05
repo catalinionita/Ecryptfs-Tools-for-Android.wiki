@@ -29,7 +29,7 @@ $ git checkout android-msm-mako-3.4-kitkat-mr0
 $ mkdir Nexus4
 $ cd Nexus4
 ----
-4 Initialize the repository inside Nexus4 folder and sync it: 
+4 Initialize the repository inside +Nexus4+ folder and sync it: 
 [source,bash]
 ----
 $ grepo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
@@ -100,7 +100,7 @@ The phone should be flashed properly and rebooted. At this point you have instal
 9 Get +efs-tools+
 
 9.1 Log in to github.com and search for https://github.com/catalinionita/Ecryptfs-Tools-for-Android[Ecryptfs-Tools-for-Android] project
-9.2  Create a folder outside Nexus4 (e.g. +git_efstools+) and enter it.
+9.2  Create a folder outside +Nexus4+ (e.g. +git_efstools+) and enter it.
 [source,bash]
 ----
 $ mkdir git_efstools
@@ -164,7 +164,7 @@ $ ./testsuite.sh
 ----		
 11 Add the UI patches for efs-tools
 
-11.1 Go to the efs-tools folder inside the /Nexus4 folder and get all the patches
+11.1 Go to the efs-tools folder inside the +/Nexus4+ folder and get all the patches
 [source,bash]
 ----
 $ cd /Nexus4/external/efs-tools/
@@ -183,4 +183,16 @@ $ make -j8
 $ adb reboot bootloader
 $ cd $OUT
 $ fastboot -w flashall
+----
+
+12 In order to UPDATE the tree
+
+Go to the +/Nexus4/external/efs-tools+ folder and run the following commands:
+[source,bash]
+----
+$ git pull
+$ grepo forall -c git reset --hard
+$ grepo forall -c git clean -df
+$ croot
+$ external/efs-tools/integration/apply_patches.sh
 ----
