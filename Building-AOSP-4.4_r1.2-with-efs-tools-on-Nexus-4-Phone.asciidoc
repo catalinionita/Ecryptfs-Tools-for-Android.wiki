@@ -1,4 +1,4 @@
-Follow these steps in order to build libefs for Nexus4/Nexus7:
+Follow these steps in order to build libefs for Nexus4:
 
 1 Go to the AOSP Downloading page: http://source.android.com/source/downloading.html[AOSP] and follow the first two steps from there to install and initialize the Google Repo Client:
 
