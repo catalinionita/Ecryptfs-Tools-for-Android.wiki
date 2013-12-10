@@ -1,4 +1,4 @@
-Follow these steps in order to build libefs for Nexus4:
+Follow these steps in order to build libefs for Nexus4/Nexus7:
 
 1 Go to the AOSP Downloading page: http://source.android.com/source/downloading.html[AOSP] and follow the first two steps from there to install and initialize the Google Repo Client:
 
@@ -16,26 +16,33 @@ $ curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/g
 $ chmod a+x ~/bin/grepo
 ----
 
-2 Create a folder called +nexus4_kernel+ and clone inside it the kernel project for Nexus 4. After the kernel has been cloned, checkout to +android-msm-mako-3.4-kitkat-mr0+.
+2a Create a folder called +nexus4_kernel+ and clone inside it the kernel project for Nexus 4. After the kernel has been cloned, checkout to +android-msm-mako-3.4-kitkat-mr0+.
 [source,bash]
 ----
 $ git clone https://android.googlesource.com/kernel/msm.git nexus4_kernel
 $ git checkout android-msm-mako-3.4-kitkat-mr0
 ----
-
-3 Create a folder called +Nexus4+:
+2b Create a folder called +nexus7_kernel+ and clone inside it the kernel project for Nexus 7. After the kernel has been cloned, checkout to +android-tegra3-grouper-3.1-kitkat-mr0+.
 [source,bash]
 ----
-$ mkdir Nexus4
-$ cd Nexus4
+$ git clone https://android.googlesource.com/kernel/tegra.git nexus7_kernel
+$ git checkout android-tegra3-grouper-3.1-kitkat-mr0
 ----
-4 Initialize the repository inside +Nexus4+ folder and sync it: 
+3 Create a folder called +AOSP_TREE+:
+[source,bash]
+----
+$ mkdir AOSP_TREE
+$ cd AOSP_TREE
+----
+4 Initialize the repository inside +AOSP_TREE+ folder and sync it: 
 [source,bash]
 ----
 $ grepo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
 $ grepo sync -j8
 ----
-5 After the Nexus4 tree has been synced, download inside it the following drivers for Nexus 4 (https://developers.google.com/android/nexus/drivers#makokrt16s[makokrt16s]), unzip and run them:
+5 After the AOSP tree has been synced, download inside it the following drivers for Nexus 4 (https://developers.google.com/android/nexus/drivers#makokrt16s[makokrt16s]) or for Nexus 7 (https://developers.google.com/android/nexus/drivers#tilapiakrt16s[tilapiakrt16s]), unzip and run them:
+
+Mako:
 [source,bash]
 ----
 $ wget https://dl.google.com/dl/android/aosp/broadcom-mako-krt16s-f54c9ff9.tgz
@@ -45,21 +52,71 @@ $ tar -xvf broadcom-mako-krt16s-f54c9ff9.tgz && tar -xvf lge-mako-krt16s-23ef7d5
 $ chmod a+x extract-*
 $ ./extract-broadcom-mako.sh && ./extract-lge-mako.sh && ./extract-qcom-mako.sh
 ----
-6 After all the drivers have been copied inside the +/vendor/+ folder, source the tree, lunch +full_mako-eng+ and build it:
+
+Tilapia:
+[source,bash]
+----
+$ wget https://dl.google.com/dl/android/aosp/asus-tilapia-krt16s-e0d601b8.tgz
+$ wget https://dl.google.com/dl/android/aosp/broadcom-tilapia-krt16s-da848a3d.tgz
+$ wget https://dl.google.com/dl/android/aosp/elan-tilapia-krt16s-b7b013e8.tgz
+$ wget https://dl.google.com/dl/android/aosp/invensense-tilapia-krt16s-e34caaf5.tgz
+$ wget https://dl.google.com/dl/android/aosp/nvidia-tilapia-krt16s-49431491.tgz
+$ wget https://dl.google.com/dl/android/aosp/nxp-tilapia-krt16s-338abeba.tgz
+$ wget https://dl.google.com/dl/android/aosp/widevine-tilapia-krt16s-0d925939.tgz
+$ tar -xvf asus-tilapia-krt16s-e0d601b8.tgz && tar -xvf broadcom-tilapia-krt16s-da848a3d.tgz && tar -xvf elan-tilapia-krt16s-b7b013e8.tgz && tar -xvf invensense-tilapia-krt16s-e34caaf5.tgz && tar -xvf nvidia-tilapia-krt16s-49431491.tgz && tar -xvf nxp-tilapia-krt16s-338abeba.tgz && tar -xvf widevine-tilapia-krt16s-0d925939.tgz
+$ chmod a+x extract-*
+$ ./extract-asus-tilapia.sh && ./extract-broadcom-tilapia.sh && ./extract-elan-tilapia.sh && ./extract-invensense-tilapia.sh && ./extract-nvidia-tilapia.sh && ./extract-nxp-tilapia.sh && ./extract-widevine-tilapia.sh
+----
+
+6 After all the drivers have been copied inside the +/vendor/+ folder, source the tree, lunch +full_mako-eng+ or +full_tilapia-eng+ and build it:
+
+Mako:
 [source,bash]
 ----
 $ source build/envsetup.sh
 $ lunch full_mako-eng
 $ make -j8
 ----
-7 Enable the Nexus 4 device for your Linux machine:
+
+Tilapia:
+[source,bash]
+----
+$ source build/envsetup.sh
+$ lunch full_tilapia-eng
+$ make -j8
+----
+
+There could be an issue for +Tilapia+ which ends with the failing of +make -j8+:
+----
+In file included from vendor/nvidia/tilapia/keymaster/keymaster_grouper.cpp:39:0:libnativehelper/include/nativehelper/UniquePtr.h:20:38: fatal error: algorithm: No such file or directory+
+----
+Fix:
+
+----
+Change LOCAL_C_INCLUDES and LOCAL_SHARED_LIBRARIES of vendor/nvidia/tilapia/keymaster/Android.mk to the following:
+
+# Note that "bionic" is needed because of stlport
+LOCAL_C_INCLUDES := \
+        bionic \
+        libcore/include \
+        external/openssl/include \
+        external/stlport/stlport \
+        $(LOCAL_PATH)/../security/tf_sdk/include
+
+LOCAL_SHARED_LIBRARIES := libcutils liblog libcrypto libstlport \
+        libtf_crypto_sst
+----
+
+If this is the case, apply the fix and rerun +$ make -j8+ command.
+
+7 Enable the Nexus 4/7 device for your Linux machine:
 
 7.1 Connect the device using an USB cable and issue the following commands:
 [source,bash]
 ----
 $ adb reboot bootloader
 ----
-Wait for the phone to reboot in bootloader then issue the following command:
+Wait for the phone/tablet to reboot in bootloader then issue the following command:
 [source,bash]
 ----
 $ lsusb
@@ -90,54 +147,83 @@ You should be able to see the List of devices attached, containing the Nexus 4 p
 ----
 $ cd $OUT
 ----
-You should be entered in: +/Nexus4/out/target/product/mako+
+You should be entered in: +/AOSP_TREE/out/target/product/mako+ or +/AOSP_TREE/out/target/product/tilapia+
 [source,bash]
 ----
 $ fastboot -w flashall
 ----
-The phone should be flashed properly and rebooted. At this point you have installed a vanilla KitKat image on a Nexus 4 phone.
+The phone should be flashed properly and rebooted. At this point you have installed a vanilla KitKat image on a Nexus 4 phone / Nexus 7 tablet.
 	
 9 Get +efs-tools+
 
 9.1 Log in to github.com and search for https://github.com/catalinionita/Ecryptfs-Tools-for-Android[Ecryptfs-Tools-for-Android] project
-9.2  Create a folder outside +Nexus4+ (e.g. +git_efstools+) and enter it.
+
+9.2  Create a folder outside +AOSP_TREE+ (e.g. +git_efstools+) and clone the efs_tools project inside it.
 [source,bash]
 ----
-$ mkdir git_efstools
-$ cd git_efstools
+$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git git_efstools
 ----
-9.3 Clone the project in this folder:
+9.3 Move the folder to +/AOSP_TREE/external/efs-tools+ and build +efs-tools+
 [source,bash]
 ----
-$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git
-----
-9.4 Move the folder to +/Nexus4/external/efs-tools+ and build +efs-tools+
-[source,bash]
-----
-$ mv Ecryptfs-Tools-for-Android ../Nexus4/external/efs-tools
-$ cd ../Nexus4
+$ mv Ecryptfs-Tools-for-Android ../AOSP_TREE/external/efs-tools
+$ cd ../AOSP_TREE
 $ make efs-tools
 ----
 10 Build +ecryptfs+ inside the kernel and write it on the device
 
-10.1 Copy the following patch inside the +nexus4_kernel+ (created at step 2)
+10.1 Do the following changes inside the +nexus4_kernel+ folder (created at step 2)
+
+Mako:
 [source,bash]
 ----
-$ cp /Nexus4/external/efs-tools/integration/kernel/mako/enable-ecryptfs-kernel-module-for-nexus4.patch /nexus4_kernel
-$ cd nexus4_kernel
-$ git apply enable-ecryptfs-kernel-module-for-nexus4.patch
-$ export CROSS_COMPILE=/Nexus4/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.7/bin/arm-linux-androideabi- 
+$ export CROSS_COMPILE=/AOSP_TREE/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.7/bin/arm-linux-androideabi- 
 $ export ARCH=arm
 $ make mako_defconfig
+----
+
+At this point the +.config+ will be created. Add the following files at the end of the +.config+ file:
+----
+CONFIG_KEYS=y
+CONFIG_CRYPTO=y
+CONFIG_CRYPTO_ALGAPI=y
+CONFIG_CRYPTO_BLKCIPHER=y
+CONFIG_CRYPTO_HASH=y
+CONFIG_CRYPTO_MANAGER=y
+CONFIG_CRYPTO_MD5=y
+CONFIG_CRYPTO_ECB=y
+CONFIG_CRYPTO_CBC=y
+CONFIG_CRYPTO_AES=y
+CONFIG_ECRYPT_FS=y
+----
+
+And edit the +fs/ecryptfs/keystore.c+ file as follows: inside the +decrypt_pki_encrypted_session_key+ function, initialize the +payload_len+ variable with 0.
+
+----
+size_t payload_len = 0;
+----
+
+Afterwards:
+----
 $ make -j8
 ----
 Output: +/nexus4_kernel/arch/arm/boot/zImage+
 
-10.2 Copy this +zImage+ over the Nexus4 kernel
+10.2 Copy this +zImage+ over the Nexus4/Nexus7 kernel
+
+Mako:
 [source,bash]
 ----
-$ cp /nexus4_kernel/arch/arm/boot/zImage /Nexus4/out/target/product/mako/kernel
-$ cd /Nexus4
+$ cp /nexus4_kernel/arch/arm/boot/zImage /AOSP_TREE/out/target/product/mako/kernel
+$ cd /AOSP_TREE
+$ make -j8
+----
+
+Tilapia:
+[source,bash]
+----
+$ cp /nexus7_kernel/arch/arm/boot/zImage /AOSP_TREE/out/target/product/tilapia/kernel
+$ cd /AOSP_TREE
 $ make -j8
 ----
 10.3 After the build has been finished successfully, rewrite the image on the device:
@@ -159,15 +245,16 @@ You should see output containing +ecryptfs_+.
 10.5 Run the efs-tools tests in order to verify if everything works fine.
 [source,bash]
 ----
-$ cd /Nexus4/external/efs-tools/test
+$ cd /AOSP_TREE/external/efs-tools/test
 $ ./testsuite.sh
+$ ./vdc_tests.sh
 ----		
 11 Add the UI patches for efs-tools
 
-11.1 Go to the efs-tools folder inside the +/Nexus4+ folder and get all the patches
+11.1 Go to the efs-tools folder inside the +/AOSP_TREE+ folder and get all the patches
 [source,bash]
 ----
-$ cd /Nexus4/external/efs-tools/
+$ cd /AOSP_TREE/external/efs-tools/
 $ git pull
 $ croot
 ----
@@ -184,10 +271,9 @@ $ adb reboot bootloader
 $ cd $OUT
 $ fastboot -w flashall
 ----
+12 In order to UPDATE the EFS-TOOLS tree
 
-12 In order to UPDATE the tree
-
-Go to the +/Nexus4/external/efs-tools+ folder and run the following commands:
+Go to the +/AOSP_TREE/external/efs-tools+ folder and run the following commands:
 [source,bash]
 ----
 $ git pull
