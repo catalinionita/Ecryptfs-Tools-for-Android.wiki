@@ -3,6 +3,7 @@ Follow these steps in order to build libefs for Nexus7:
 1 Go to the AOSP Downloading page: http://source.android.com/source/downloading.html[AOSP] and follow the first two steps from there to install and initialize the Google Repo Client:
 
 1.1 Make sure you have a +bin/+ directory in your home directory and that it is included in your path:
+
 [source,bash]
 ----
 $ mkdir ~/bin
