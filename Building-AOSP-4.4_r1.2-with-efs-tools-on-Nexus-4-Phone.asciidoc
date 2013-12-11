@@ -1,42 +1,26 @@
-Follow these steps in order to build libefs for Nexus4:
+The following steps will guide you to download, build and install AOSP 4.4_r12 together with ecryptfs and efs-tools on a Nexus 4 device. 
 
-1 Go to the AOSP Downloading page: http://source.android.com/source/downloading.html[AOSP] and follow the first two steps from there to install and initialize the Google Repo Client:
+==== Download and build AOSP 4.4_r12 ====
 
-1.1 Make sure you have a +bin/+ directory in your home directory and that it is included in your path:
+* Install repo client from http://source.android.com/source/downloading.html[Google]
 [source,bash]
 ----
 $ mkdir ~/bin
 $ PATH=~/bin:$PATH
+$ curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+$ chmod a+x ~/bin/repo
 ----
 
-1.2 Download the Repo tool and ensure that it is executable:
-[source,bash]
-----
-$ curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/grepo
-$ chmod a+x ~/bin/grepo
-----
-
-2 Create a folder called +nexus4_kernel+ and clone inside it the kernel project for Nexus 4. After the kernel has been cloned, checkout to +android-msm-mako-3.4-kitkat-mr0+.
-[source,bash]
-----
-$ git clone https://android.googlesource.com/kernel/msm.git nexus4_kernel
-$ git checkout android-msm-mako-3.4-kitkat-mr0
-----
-3 Create a folder called +AOSP_TREE+:
+* Get AOSP source code:
 [source,bash]
 ----
 $ mkdir AOSP_TREE
 $ cd AOSP_TREE
+$ repo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
+$ repo sync -j8
 ----
-4 Initialize the repository inside +AOSP_TREE+ folder and sync it: 
-[source,bash]
-----
-$ grepo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
-$ grepo sync -j8
-----
-5 After the AOSP tree has been synced, download inside it the following drivers for Nexus 4 (https://developers.google.com/android/nexus/drivers#makokrt16s[makokrt16s]) unzip and run them:
 
-Mako:
+* Download and install binaries for Nexus 4 device (https://developers.google.com/android/nexus/drivers#makokrt16s[makokrt16s]):
 [source,bash]
 ----
 $ wget https://dl.google.com/dl/android/aosp/broadcom-mako-krt16s-f54c9ff9.tgz
@@ -47,9 +31,10 @@ $ chmod a+x extract-*
 $ ./extract-broadcom-mako.sh && ./extract-lge-mako.sh && ./extract-qcom-mako.sh
 ----
 
-6 After all the drivers have been copied inside the +/vendor/+ folder, source the tree, lunch +full_mako-eng+ or +full_tilapia-eng+ and build it:
+* Setup build environment
+http://source.android.com/source/initializing.html
 
-Mako:
+* Build images
 [source,bash]
 ----
 $ source build/envsetup.sh
@@ -57,80 +42,28 @@ $ lunch full_mako-eng
 $ make -j8
 ----
 
-7 Enable the Nexus 4 device for your Linux machine:
-
-7.1 Connect the device using an USB cable and issue the following commands:
+==== Enable ecryptfs in Nexus4 kernel ====
+* Get the kernel source code
 [source,bash]
 ----
-$ adb reboot bootloader
+$ git clone https://android.googlesource.com/kernel/msm.git nexus4-kernel
+$ cd nexus4-kernel
+$ git checkout android-msm-mako-3.4-kitkat-mr0
 ----
-Wait for the phone to reboot in bootloader then issue the following command:
-[source,bash]
-----
-$ lsusb
-----
-7.2 You will see a list of USB devices. Among them, find: the +Google Inc.+ device and save the ID: (e.g +18d1:4ee2+)
-
-7.3 Edit the +udev+ by adding the proper rules:
-[source,bash]
-----
-$ sudo gedit /etc/udev/rules.d/70-persistent-net.rules
-#LG - Nexus 4 18d1:4ee2
-SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0666"
-----
-7.4 Restart +udev+:
-[source,bash]
-----
-$ sudo service udev restart
-----
-7.5 Unplug and plug again the device and run the following command:
-[source,bash]
-----
-$ fastboot devices
-----
-You should be able to see the List of devices attached, containing the Nexus 4 phone's serial number.
-
-8 Flash the image on the device
-[source,bash]
-----
-$ cd $OUT
-----
-You should be entered in: +/AOSP_TREE/out/target/product/mako+.
-[source,bash]
-----
-$ fastboot -w flashall
-----
-The phone should be flashed properly and rebooted. At this point you have installed a vanilla KitKat image on a Nexus 4 phone.
-	
-9 Get +efs-tools+
-
-9.1 Log in to github.com and search for https://github.com/catalinionita/Ecryptfs-Tools-for-Android[Ecryptfs-Tools-for-Android] project
-
-9.2  Create a folder outside +AOSP_TREE+ (e.g. +git_efstools+) and clone the efs_tools project inside it.
-[source,bash]
-----
-$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git git_efstools
-----
-9.3 Move the folder to +/AOSP_TREE/external/efs-tools+ and build +efs-tools+
-[source,bash]
-----
-$ mv Ecryptfs-Tools-for-Android ../AOSP_TREE/external/efs-tools
-$ cd ../AOSP_TREE
-$ make efs-tools
-----
-10 Build +ecryptfs+ inside the kernel and write it on the device
-
-10.1 Do the following changes inside the +nexus4_kernel+ folder (created at step 2)
-
-Mako:
+* Setup build environment
 [source,bash]
 ----
 $ export CROSS_COMPILE=/AOSP_TREE/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.7/bin/arm-linux-androideabi- 
 $ export ARCH=arm
+----
+
+* Create kernel build config
+[source,bash]
+---- 
 $ make mako_defconfig
 ----
 
-At this point the +.config+ will be created. Add the following files at the end of the +.config+ file:
+* Add the following to the kernel config:
 ----
 CONFIG_KEYS=y
 CONFIG_CRYPTO=y
@@ -145,81 +78,102 @@ CONFIG_CRYPTO_AES=y
 CONFIG_ECRYPT_FS=y
 ----
 
-And edit the +fs/ecryptfs/keystore.c+ file as follows: inside the +decrypt_pki_encrypted_session_key+ function, initialize the +payload_len+ variable with 0.
-
+* Fix compile errors. Edit +fs/ecryptfs/keystore.c+ file as follows: inside the +decrypt_pki_encrypted_session_key+ function, initialize the +payload_len+ variable with 0.
 ----
 size_t payload_len = 0;
 ----
 
-Afterwards:
+* Build the kernel:
 ----
 $ make -j8
 ----
-Output: +/nexus4_kernel/arch/arm/boot/zImage+
 
-10.2 Copy this +zImage+ over the Nexus4 kernel
-
-Mako:
+* Overwrite the new kernel +zImage+ to AOSP tree
 [source,bash]
 ----
 $ cp /nexus4_kernel/arch/arm/boot/zImage /AOSP_TREE/out/target/product/mako/kernel
-$ cd /AOSP_TREE
+----
+
+==== Download and build +efs-tools+ ====
+* Get the source code
+[source,bash]
+----
+$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git git_efstools
+----
+
+* Move the folder to +/AOSP_TREE/external/efs-tools+
+[source,bash]
+----
+$ mv Ecryptfs-Tools-for-Android AOSP_TREE/external/efs-tools
+----
+
+* Apply integration patches
+[source,bash]
+----
+$ croot
+$ external/efs-tools/integration/apply_patches.sh
+----
+
+* Rebuild AOSP tree
+[source,bash]
+----
+$ croot
 $ make -j8
 ----
 
-10.3 After the build has been finished successfully, rewrite the image on the device:
+==== Flash images to Nexus4 device ====
+* Enable device connection 
+[source,bash]
+----
+$ lsusb
+----
+You will see a list of USB devices. Among them, find: the +Google Inc.+ device and save the ID: (e.g +18d1:4ee2). Edit udev rules and add Nexus 4 rules:
+[source,bash]
+----
+$ sudo emacs /etc/udev/rules.d/70-persistent-net.rules
+#LG - Nexus 4 18d1:4ee2
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0666"
+----
+Restart +udev+:
+[source,bash]
+----
+$ sudo service udev restart
+----
+Plug and unplug the device and check conectivity:
+[source,bash]
+----
+$ adb devices
+----
+You should be able to see the List of devices attached, containing the Nexus 4 phone's serial number.
+
+* Flash build images to Nexus4 device 
 [source,bash]
 ----
 $ adb reboot bootloader
 $ cd $OUT
+----
+[source,bash]
+----
 $ fastboot -w flashall
 ----
-10.4 After the rebooting process has finished enter the device with +adb shell+ and issue the following command:
+The phone should be flashed properly and rebooted. At this point you have installed a vanilla 4.4 KitKat image on a Nexus 4 phone.
+	
+
+
+==== Testing ====
+* Check if ecryptfs module is active:
 [source,bash]
 ----
 $ adb shell
 $ cat proc/kalsyms | grep ecryptfs
 $ exit
 ----
-You should see output containing +ecryptfs_+.
+You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
 	
-10.5 Run the efs-tools tests in order to verify if everything works fine.
+* Run efs-tools tests:
 [source,bash]
 ----
 $ cd /AOSP_TREE/external/efs-tools/test
 $ ./testsuite.sh
 $ ./vdc_tests.sh
-----		
-11 Add the UI patches for efs-tools
-
-11.1 Go to the efs-tools folder inside the +/AOSP_TREE+ folder and get all the patches
-[source,bash]
-----
-$ cd /AOSP_TREE/external/efs-tools/
-$ git pull
-$ croot
-----
-11.2 Apply the patches
-[source,bash]
-----
-$ external/efs-tools/integration/apply_patches.sh
-$ make -j8
-----
-11.3 Write the latest image on the device
-[source,bash]
-----
-$ adb reboot bootloader
-$ cd $OUT
-$ fastboot -w flashall
-----
-12 In order to UPDATE the EFS-TOOLS tree
-
-Go to the +/AOSP_TREE/external/efs-tools+ folder and run the following commands:
-[source,bash]
-----
-$ git pull
-$ grepo forall -c git reset --hard
-$ grepo forall -c git clean -df
-$ croot
-$ external/efs-tools/integration/apply_patches.sh
 ----
