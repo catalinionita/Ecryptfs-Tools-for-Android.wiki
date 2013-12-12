@@ -110,6 +110,10 @@ $ mv Ecryptfs-Tools-for-Android AOSP_TREE/external/efs-tools
 * Apply integration patches
 [source,bash]
 ----
+$ cd /AOSP_TREE/external/efs-tools
+$ git pull
+$ repo forall -c git reset --hard
+$ repo forall -c git clean -df
 $ croot
 $ external/efs-tools/integration/apply_patches.sh
 ----
@@ -181,4 +185,3 @@ $ ./vdc_tests.sh
 * Checkout the graphical interface for encrypt user data
 
 Go to Settings->Security. First, set a password for the locks screen. Than click on the "Encrypt my data" option. Follow the instructions and encrypt your data.
- 
