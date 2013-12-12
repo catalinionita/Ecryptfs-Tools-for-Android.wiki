@@ -121,7 +121,6 @@ $ external/efs-tools/integration/apply_patches.sh
 * Rebuild AOSP tree
 [source,bash]
 ----
-$ croot
 $ make -j8
 ----
 
@@ -162,14 +161,12 @@ $ fastboot -w flashall
 ----
 The phone should be flashed properly and rebooted. At this point you have installed a vanilla 4.4 KitKat image on a Nexus 4 phone with ecryptfs and efs-tools support.
 	
-
-
 ==== Testing ====
 * Check if ecryptfs module is active:
 [source,bash]
 ----
 $ adb shell
-$ cat proc/kalsyms | grep ecryptfs
+$ cat proc/kallsyms | grep ecryptfs
 $ exit
 ----
 You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
