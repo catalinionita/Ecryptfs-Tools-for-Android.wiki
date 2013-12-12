@@ -156,7 +156,7 @@ $ cd $OUT
 ----
 $ fastboot -w flashall
 ----
-The phone should be flashed properly and rebooted. At this point you have installed a vanilla 4.4 KitKat image on a Nexus 4 phone.
+The phone should be flashed properly and rebooted. At this point you have installed a vanilla 4.4 KitKat image on a Nexus 4 phone with ecryptfs and efs-tools support.
 	
 
 
@@ -177,3 +177,7 @@ $ cd /AOSP_TREE/external/efs-tools/test
 $ ./testsuite.sh
 $ ./vdc_tests.sh
 ----
+
+* Checkout the graphical interface for encrypt user data
+Go to Settings->Security. First, set a password for the locks screen. Than click on the "Encrypt my data" option. Follow the instructions and encrypt your data.
+ 
