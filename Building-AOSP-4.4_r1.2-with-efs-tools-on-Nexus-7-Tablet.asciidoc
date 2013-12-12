@@ -125,7 +125,6 @@ $ external/efs-tools/integration/apply_patches.sh
 * Rebuild AOSP tree
 [source,bash]
 ----
-$ croot
 $ make -j8
 ----
 
@@ -168,7 +167,7 @@ The phone should be flashed properly and rebooted. At this point you have instal
 [source,bash]
 ----
 $ adb shell
-$ cat proc/kalsyms | grep ecryptfs
+$ cat proc/kallsyms | grep ecryptfs
 $ exit
 ----
 You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
