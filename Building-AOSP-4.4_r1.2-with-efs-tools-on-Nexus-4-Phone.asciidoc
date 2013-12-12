@@ -182,3 +182,5 @@ $ ./vdc_tests.sh
 * Checkout the graphical interface for encrypt user data
 
 Go to Settings->Security. First, set a password for the locks screen. Than click on the "Encrypt my data" option. Follow the instructions and encrypt your data.
+
+image::https://www.dropbox.com/s/g27u36u9bxm9usm/0_set_sec.png[Settings]
