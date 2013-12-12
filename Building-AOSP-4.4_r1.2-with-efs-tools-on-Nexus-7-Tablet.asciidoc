@@ -20,7 +20,7 @@ $ repo init -u https://android.googlesource.com/platform/manifest -b android-4.4
 $ repo sync -j8
 ----
 
-* Download and install binaries for Nexus 7 device https://developers.google.com/android/nexus/drivers#tilapiakrt16s[tilapiakrt16s]):
+* Download and install binaries for Nexus 7 device (https://developers.google.com/android/nexus/drivers#tilapiakrt16s[tilapiakrt16s]):
 [source,bash]
 ----
 $ wget https://dl.google.com/dl/android/aosp/asus-tilapia-krt16s-e0d601b8.tgz
@@ -131,33 +131,30 @@ $ make -j8
 ----
 $ lsusb
 ----
-You will see a list of USB devices. Among them, find: the +Google Inc.+ device and save the ID: (e.g +18d1:4ee2). Edit udev rules and add Nexus 4 rules:
+You will see a list of USB devices. Among them, find: the +Google Inc.+ device and save the ID: (e.g +18d1:4ee2). Edit udev rules and add Nexus 7 rules:
 [source,bash]
 ----
 $ sudo emacs /etc/udev/rules.d/70-persistent-net.rules
 #ASUS - Nexus 7 18d1:4ee2
 SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0666"
 ----
-Restart +udev+:
+* Restart +udev+:
 [source,bash]
 ----
 $ sudo service udev restart
 ----
-Plug and unplug the device and check connectivity:
+* Plug and unplug the device and check connectivity:
 [source,bash]
 ----
 $ adb devices
 ----
 You should be able to see the List of devices attached, containing the Nexus 7 tablet's serial number.
 
-* Flash build images to Nexus4 device 
+* Flash build images to Nexus 7 device 
 [source,bash]
 ----
 $ adb reboot bootloader
 $ cd $OUT
-----
-[source,bash]
-----
 $ fastboot -w flashall
 ----
 The phone should be flashed properly and rebooted. At this point you have installed a vanilla 4.4 KitKat image on a Nexus 7 tablet with ecryptfs and efs-tools support.
