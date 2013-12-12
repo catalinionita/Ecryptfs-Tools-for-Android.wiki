@@ -114,6 +114,10 @@ $ mv Ecryptfs-Tools-for-Android AOSP_TREE/external/efs-tools
 * Apply integration patches
 [source,bash]
 ----
+$ cd /AOSP_TREE/external/efs-tools
+$ git pull
+$ repo forall -c git reset --hard
+$ repo forall -c git clean -df
 $ croot
 $ external/efs-tools/integration/apply_patches.sh
 ----
