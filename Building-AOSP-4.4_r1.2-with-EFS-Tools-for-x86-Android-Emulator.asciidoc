@@ -14,8 +14,8 @@ $ chmod a+x ~/bin/repo
 * Get AOSP source code:
 [source,bash]
 ----
-$ mkdir AOSP_TREE
-$ cd AOSP_TREE
+$ mkdir <AOSP_TREE>
+$ cd <AOSP_TREE>
 $ repo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
 $ repo sync -j8
 ----
@@ -42,7 +42,7 @@ $ git checkout android-goldfish-3.4
 * Setup build environment
 [source,bash]
 ----
-$ export CROSS_COMPILE=/AOSP_TREE/prebuilts/gcc/linux-x86/x86/i686-linux-android-4.7/bin/i686-linux-android-
+$ export CROSS_COMPILE=/<AOSP_TREE>/prebuilts/gcc/linux-x86/x86/i686-linux-android-4.7/bin/i686-linux-android-
 $ export ARCH=x86
 ----
 
@@ -76,23 +76,12 @@ $ make -j8
 * Get the source code
 [source,bash]
 ----
-$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git git_efstools
+$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git <AOSP_TREE>/external/efs-tools
 ----
-
-* Move the folder to +/AOSP_TREE/external/efs-tools+
-[source,bash]
-----
-$ mv Ecryptfs-Tools-for-Android AOSP_TREE/external/efs-tools
-----
-
 * Apply integration patches
 [source,bash]
 ----
-$ cd /AOSP_TREE/external/efs-tools
-$ git pull
-$ repo forall -c git reset --hard
-$ repo forall -c git clean -df
-$ croot
+$ cd <AOSP_TREE>
 $ external/efs-tools/integration/apply_patches.sh
 ----
 
@@ -109,16 +98,14 @@ $ANDROID_HOST_OUT/bin/emulator ./emulator  -kernel <goldfish-kernel>/arch/x86/bo
 * Check if ecryptfs module is active:
 [source,bash]
 ----
-$ adb shell
-$ cat proc/kallsyms | grep ecryptfs
-$ exit
+$ adb shell cat proc/kallsyms | grep ecryptfs
 ----
 You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
 	
 * Run efs-tools tests:
 [source,bash]
 ----
-$ cd /AOSP_TREE/external/efs-tools/test
+$ cd /<AOSP_TREE>/external/efs-tools/test
 $ ./testsuite.sh
 $ ./vdc_tests.sh
 ----
