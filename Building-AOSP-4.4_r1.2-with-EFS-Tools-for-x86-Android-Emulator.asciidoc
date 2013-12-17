@@ -1,0 +1,154 @@
+The following steps will guide you to download, build and install AOSP 4.4_r12 together with ecryptfs and EFS-Tools on Android x86 device Emulator
+
+==== Download and build AOSP 4.4_r12 ====
+
+* Install repo client from http://source.android.com/source/downloading.html[Google]
+[source,bash]
+----
+$ mkdir ~/bin
+$ PATH=~/bin:$PATH
+$ curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+$ chmod a+x ~/bin/repo
+----
+
+* Get AOSP source code:
+[source,bash]
+----
+$ mkdir AOSP_TREE
+$ cd AOSP_TREE
+$ repo init -u https://android.googlesource.com/platform/manifest -b android-4.4_r1.2
+$ repo sync -j8
+----
+
+* Setup build environment
+http://source.android.com/source/initializing.html
+
+* Build images
+[source,bash]
+----
+$ source build/envsetup.sh
+$ lunch aosp_x86-eng
+$ make -j8
+----
+
+==== Enable ecryptfs in x86 Emulator kernel ====
+* Get the kernel source code
+[source,bash]
+----
+$ git clone http://android.googlesource.com/kernel/goldfish.git goldfish-kernel
+$ cd goldfish-kernel
+$ git checkout android-goldfish-3.4
+----
+* Setup build environment
+[source,bash]
+----
+$ export CROSS_COMPILE=/AOSP_TREE/prebuilts/gcc/linux-x86/x86/i686-linux-android-4.7/bin/i686-linux-android-
+$ export ARCH=x86
+----
+
+* Create kernel build config
+[source,bash]
+---- 
+$ make goldfish_defconfig
+----
+
+* Add the following to the kernel config:
+----
+CONFIG_KEYS=y
+CONFIG_CRYPTO=y
+CONFIG_CRYPTO_ALGAPI=y
+CONFIG_CRYPTO_BLKCIPHER=y
+CONFIG_CRYPTO_HASH=y
+CONFIG_CRYPTO_MANAGER=y
+CONFIG_CRYPTO_MD5=y
+CONFIG_CRYPTO_ECB=y
+CONFIG_CRYPTO_CBC=y
+CONFIG_CRYPTO_AES=y
+CONFIG_ECRYPT_FS=y
+----
+
+* Build the kernel:
+----
+$ make -j8
+----
+
+==== Download and build +efs-tools+ ====
+* Get the source code
+[source,bash]
+----
+$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git git_efstools
+----
+
+* Move the folder to +/AOSP_TREE/external/efs-tools+
+[source,bash]
+----
+$ mv Ecryptfs-Tools-for-Android AOSP_TREE/external/efs-tools
+----
+
+* Apply integration patches
+[source,bash]
+----
+$ cd /AOSP_TREE/external/efs-tools
+$ git pull
+$ repo forall -c git reset --hard
+$ repo forall -c git clean -df
+$ croot
+$ external/efs-tools/integration/apply_patches.sh
+----
+
+* Rebuild AOSP tree
+[source,bash]
+----
+$ make -j8
+----
+
+==== Start the emulator with the new kernel ====
+$ANDROID_HOST_OUT/bin/emulator ./emulator  -kernel <goldfish-kernel>/arch/x86/boot/bzImage
+	
+==== Testing ====
+* Check if ecryptfs module is active:
+[source,bash]
+----
+$ adb shell
+$ cat proc/kallsyms | grep ecryptfs
+$ exit
+----
+You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
+	
+* Run efs-tools tests:
+[source,bash]
+----
+$ cd /AOSP_TREE/external/efs-tools/test
+$ ./testsuite.sh
+$ ./vdc_tests.sh
+----
+
+===== Checkout the graphical interface for encrypt/decrypt user data =====
+
+* Go to Settings->Security.
+image::https://dl.dropboxusercontent.com/s/g27u36u9bxm9usm/0_set_sec.png?dl=1&token_hash=AAH0Soz-3edhUm-R5q08OUJLA_2uMdvC3oKvlTAWjkMwQA[alt="Settings",height=400]
+
+* Set a PIN for the Screen Lock.
+image::https://dl.dropboxusercontent.com/s/e0yiblymd8fctny/1_screen_lock.png?dl=1&token_hash=AAH5sVKEW2Ar2h61pSnS3oBc_Rl7mNuk7wtOtaS6XGkh9Q[alt="Screen Lock",height=400, align="left",float]
+image::https://dl.dropboxusercontent.com/s/u4k3w8e59itrty5/2_set_pin.png?dl=1&token_hash=AAERddFSv44KadWdSk0YtKoFdq-4rhsSyj3bpGvmqoT6hQ[alt="Set a PIN",height=400,align="right",float]
+
+* Then click on the "Encrypt my data" option. 
+image::https://dl.dropboxusercontent.com/s/cs850yytmnuddhx/3_encrypt_my_data.png?dl=1&token_hash=AAHoZ2uIsyQPML1goRJYVpg1UrOBtM50l0JSvxTCBfDELA[alt="Encrypt my data",height=400,align="left",float]
+
+* Follow the instructions:
+image::https://dl.dropboxusercontent.com/s/2gpgmimzegteoiy/4_encrypt.png?dl=1&token_hash=AAFth_vD90NtISgG2VZ5DsHqGlj0YTuaPUstEgGodABzkg[alt="Encrypt my data 2",height=400,align="left",float]
+
+* And encrypt your data.
+image::https://dl.dropboxusercontent.com/s/3lylwkcuu83jnih/5_enc_final.png?dl=1&token_hash=AAGIp85umIcD9940hfvGigcm6cfsSSHld7ZlqZ_VBuy64g[alt="Encrypt my data 3",height=400,align="left",float]
+
+* The phone will reboot and you will be asking for the encryption password in order to access further the phone.
+image::https://dl.dropboxusercontent.com/s/v6r75lb1ycazn33/6_decrypt_storage.png?dl=1&token_hash=AAHEl9wIWjbkJWF1XGoS1TUHIDlt0QiL1l4vz4k4Wy94kg[alt="Encrypt my data 3",height=400,align="left",float]
+
+* The reverse action is also possible. So, in order to decrypt the user data, unlock the phone
+image::https://dl.dropboxusercontent.com/s/rxn7tesv0g415rc/7_unlock%20the%20phone.png?dl=1&token_hash=AAGyt2zNydXPZ90VpcffVmhodjaTKpLvDHS4Z_ulwkpY_A[alt="Unlock the phone",height=400,align="left",float]
+
+* Go to Security Settings and click on "Decrypt my data" button. You can see here the status has been changed to Encrypted.
+image::https://dl.dropboxusercontent.com/s/0f9bpkb78qsonnj/8_device_with_data_encrypted.png?dl=1&token_hash=AAHcpeRy3_kbcG0zsidbwSzF4jlKmu3SfS40T4O46cSVzQ[alt="Decrypt my data",height=400,align="left",float]
+
+* Then, follow the instructions:
+image::https://dl.dropboxusercontent.com/s/iewz5ba1cbn4hwt/9_decryption.png?dl=1&token_hash=AAHelEcWSqCtIeL0UTZzQe6edCLxKbFBLmc7NAQSLmcEjg[alt="Decrypt my data 2",height=400,align="left",float]
