@@ -69,7 +69,8 @@ CONFIG_ECRYPT_FS=y
 
 * Build the kernel:
 ----
-$ make -j8
+$ export CROSS_COMPILE=<AOSP_TREE>/prebuilts/gcc/linux-x86/x86/i686-linux-android-4.7/bin/i686-linux-android-
+$ make ARCH=x86 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
 ----
 
 ==== Download and build +efs-tools+ ====
