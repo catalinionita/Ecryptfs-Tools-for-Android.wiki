@@ -39,17 +39,11 @@ $ git clone http://android.googlesource.com/kernel/goldfish.git goldfish-kernel
 $ cd goldfish-kernel
 $ git checkout android-goldfish-3.4
 ----
-* Setup build environment
-[source,bash]
-----
-$ export CROSS_COMPILE=/<AOSP_TREE>/prebuilts/gcc/linux-x86/x86/i686-linux-android-4.7/bin/i686-linux-android-
-$ export ARCH=x86
-----
 
 * Create kernel build config
 [source,bash]
 ---- 
-$ make goldfish_defconfig
+$ make ARCH=x86 goldfish_defconfig
 ----
 
 * Add the following to the kernel config:
