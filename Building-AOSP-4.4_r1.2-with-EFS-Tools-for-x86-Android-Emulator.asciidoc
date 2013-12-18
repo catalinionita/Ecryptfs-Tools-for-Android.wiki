@@ -87,8 +87,10 @@ $ make -j8
 ----
 
 ==== Start the emulator with the new kernel ====
+[source,bash]
+----
 $ANDROID_HOST_OUT/bin/emulator ./emulator  -kernel <goldfish-kernel>/arch/x86/boot/bzImage
-	
+----	
 ==== Testing ====
 * Check if ecryptfs module is active:
 [source,bash]
