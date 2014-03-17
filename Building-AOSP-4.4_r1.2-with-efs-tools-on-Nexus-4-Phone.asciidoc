@@ -192,6 +192,7 @@ image::https://dl.dropboxusercontent.com/s/e0yiblymd8fctny/1_screen_lock.png[alt
 image::https://dl.dropboxusercontent.com/s/u4k3w8e59itrty5/2_set_pin.png[alt="Set a PIN",height=400,align="right",float]
 
 * Then click on the "Encrypt my data" option. 
+
 image::https://dl.dropboxusercontent.com/s/cs850yytmnuddhx/3_encrypt_my_data.png[alt="Encrypt my data",height=400,align="left",float]
 
 * Follow the instructions:
