@@ -90,7 +90,10 @@ $ make -j8
 [source,bash]
 ----
 $ANDROID_HOST_OUT/bin/emulator -kernel <goldfish-kernel>/arch/x86/boot/bzImage
-----	
+----
+
+See all emulator options at http://developer.android.com/tools/help/emulator.html
+	
 ==== Testing ====
 * Check if ecryptfs module is active:
 [source,bash]
