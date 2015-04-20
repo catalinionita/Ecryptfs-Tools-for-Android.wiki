@@ -84,6 +84,11 @@ CONFIG_CRYPTO_AES=y
 CONFIG_ECRYPT_FS=y
 ----
 
+* Fix compile errors. Edit +fs/ecryptfs/keystore.c+ file as follows: inside the +decrypt_pki_encrypted_session_key+ function, initialize the +payload_len+ variable with 0.
+----
+size_t payload_len = 0;
+----
+
 * Build the kernel:
 ----
 $ make -j8
