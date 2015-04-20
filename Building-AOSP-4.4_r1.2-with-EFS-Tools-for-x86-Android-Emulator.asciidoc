@@ -35,7 +35,7 @@ $ make -j8
 * Get the kernel source code
 [source,bash]
 ----
-$ git clone http://android.googlesource.com/kernel/goldfish.git goldfish-kernel
+$ git clone https://android.googlesource.com/kernel/goldfish.git goldfish-kernel
 $ cd goldfish-kernel
 $ git checkout android-goldfish-3.4
 ----
