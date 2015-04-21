@@ -42,7 +42,7 @@ external/efs-tools/integration/apply_patches.sh
 
 * Setup build environment
 
-Follow the steps in the AOSP wiki to install required packages for your Linux distribution: http://source.android.com/source/initializing.html#setting-up-a-linux-build-environment
+Follow the steps in the AOSP wiki to install all required packages for your Linux distribution: http://source.android.com/source/initializing.html#setting-up-a-linux-build-environment
 
 
 * Build Emulator image
