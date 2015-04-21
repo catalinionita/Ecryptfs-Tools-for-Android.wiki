@@ -94,7 +94,7 @@ make ARCH=x86_64 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
 ==== Start the emulator with the new kernel ====
 [source,bash]
 ----
-$ANDROID_HOST_OUT/bin/emulator -kernel $AOSP_TREE/goldfish-kernel/arch/x86/boot/bzImage
+emulator -kernel $AOSP_TREE/goldfish-kernel/arch/x86/boot/bzImage
 ----
 
 See all emulator options at http://developer.android.com/tools/help/emulator.html
