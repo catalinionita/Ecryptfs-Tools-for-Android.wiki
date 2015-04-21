@@ -1,10 +1,10 @@
 --Work in progress
 
-Updated on 21/04/2015 to support Lollipop 5.1 (android-5.1.0_r5 with 3.10 Linux kernel)
+Updated on 21/04/2015 to support Android Lollipop mr1 (android-5.1.0_r5 with 3.10 Linux kernel)
 
 The following steps will guide you to download, build, install and run the x86 Android Emulator image with ecryptfs and EFS-Tools support.
 
-==== Download and build AOSP 5.1.0_r5 ====
+==== Download and build AOSP ====
 
 * Install repo client from http://source.android.com/source/downloading.html[Google]
 [source,bash]
@@ -68,7 +68,7 @@ CONFIG_ECRYPT_FS=y
 
 * Build the kernel:
 ----
-export CROSS_COMPILE=<AOSP_TREE>/prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9/bin/x86_64-linux-android-
+export CROSS_COMPILE=$AOSP_TREE/prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9/bin/x86_64-linux-android-
 make ARCH=x86_64 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
 ----
 
@@ -76,7 +76,7 @@ make ARCH=x86_64 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
 * Get the source code
 [source,bash]
 ----
-$ git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git $AOSP_TREE/external/efs-tools
+git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git $AOSP_TREE/external/efs-tools
 ----
 * Apply integration patches
 [source,bash]
@@ -88,7 +88,7 @@ external/efs-tools/integration/apply_patches.sh
 * Rebuild AOSP tree
 [source,bash]
 ----
-$ make -j8
+make -j8
 ----
 
 ==== Start the emulator with the new kernel ====
@@ -103,16 +103,16 @@ See all emulator options at http://developer.android.com/tools/help/emulator.htm
 * Check if ecryptfs module is active:
 [source,bash]
 ----
-$ adb shell cat proc/kallsyms | grep ecryptfs
+adb shell cat proc/kallsyms | grep ecryptfs
 ----
 You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
 	
 * Run efs-tools tests:
 [source,bash]
 ----
-$ cd /<AOSP_TREE>/external/efs-tools/test
-$ ./testsuite.sh
-$ ./vdc_tests.sh
+cd /$AOSP_TREE/external/efs-tools/test
+./testsuite.sh
+./vdc_tests.sh
 ----
 
 ===== Checkout the graphical interface for encrypt/decrypt user data =====
