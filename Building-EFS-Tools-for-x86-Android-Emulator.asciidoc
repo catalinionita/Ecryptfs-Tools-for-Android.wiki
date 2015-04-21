@@ -9,20 +9,20 @@ The following steps will guide you to download, build, install and run the x86 A
 * Install repo client from http://source.android.com/source/downloading.html[Google]
 [source,bash]
 ----
-$ mkdir ~/bin
-$ PATH=~/bin:$PATH
-$ curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
-$ chmod a+x ~/bin/repo
+mkdir ~/bin
+PATH=~/bin:$PATH
+curl http://commondatastorage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+chmod a+x ~/bin/repo
 ----
 
 * Get AOSP source code:
 [source,bash]
 ----
-$ AOSP_TREE=$PWD/AOSP
-$ mkdir $AOSP_TREE
-$ cd $AOSP_TREE
-$ repo init -u https://android.googlesource.com/platform/manifest -b android-5.1.0_r5
-$ repo sync -j8
+AOSP_TREE=$PWD/AOSP
+mkdir $AOSP_TREE
+cd $AOSP_TREE
+repo init -u https://android.googlesource.com/platform/manifest -b android-5.1.0_r5
+repo sync -j8
 ----
 
 * Setup build environment
