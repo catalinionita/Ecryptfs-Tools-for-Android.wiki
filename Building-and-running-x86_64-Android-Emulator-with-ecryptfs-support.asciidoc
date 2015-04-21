@@ -1,6 +1,6 @@
 The following steps will guide you to download, build, install and run the x86 Android Emulator image with ecryptfs and EFS-Tools support.
 
-Updated on 21/04/2015 to support Android Lollipop mr1 (android-5.1.0_r5 with 3.10 Linux kernel)
+*Updated on 21/04/2015 to support Android Lollipop mr1*(android-5.1.0_r5 with 3.10 Linux kernel)
 
 ==== Download AOSP ====
 
@@ -23,7 +23,7 @@ repo init -u https://android.googlesource.com/platform/manifest -b android-5.1.0
 repo sync -j8
 ----
 
-==== Download +EFS Tools+ ====
+==== Download EFS Tools ====
 
 * Get the source code
 [source,bash]
