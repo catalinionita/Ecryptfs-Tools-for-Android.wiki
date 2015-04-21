@@ -24,11 +24,13 @@ repo sync -j8
 ----
 
 ==== Download +EFS Tools+ ====
+
 * Get the source code
 [source,bash]
 ----
 git clone https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git $AOSP_TREE/external/efs-tools
 ----
+
 * Apply integration patches
 [source,bash]
 ----
@@ -36,11 +38,12 @@ cd $AOSP_TREE
 external/efs-tools/integration/apply_patches.sh
 ----
 
-=== Build Emulator image ===
+==== Build Emulator image ====
+
 * Setup build environment
 http://source.android.com/source/initializing.html
 
-* Build images
+* Build Emulator image
 [source,bash]
 ----
 source build/envsetup.sh
@@ -48,7 +51,7 @@ lunch aosp_x86-eng
 make -j8
 ----
 
-==== Enable ecryptfs in Emulator kernel ====
+==== Build the kernel with ecryptfs support ====
 * Get kernel source code
 [source,bash]
 ----
@@ -84,13 +87,6 @@ export CROSS_COMPILE=$AOSP_TREE/prebuilts/gcc/linux-x86/x86/x86_64-linux-android
 make ARCH=x86_64 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
 ----
 
-
-
-* Rebuild AOSP tree
-[source,bash]
-----
-make -j8
-----
 
 ==== Start the emulator with the new kernel ====
 [source,bash]
