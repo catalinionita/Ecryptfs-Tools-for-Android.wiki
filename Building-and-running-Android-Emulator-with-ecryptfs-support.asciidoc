@@ -4,7 +4,7 @@ The following steps will guide you to download, build, install and run the x86 A
 
 ==== Download AOSP ====
 
-* Install repo client from http://source.android.com/source/downloading.html[Google]
+* Install repo client
 [source,bash]
 ----
 mkdir ~/bin
