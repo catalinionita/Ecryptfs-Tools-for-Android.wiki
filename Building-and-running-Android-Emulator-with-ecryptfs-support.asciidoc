@@ -50,6 +50,7 @@ Follow the steps in the AOSP wiki to install all required packages for your Linu
 ----
 source build/envsetup.sh
 lunch aosp_x86_64-eng
+make update-api
 make -j8
 ----
 
