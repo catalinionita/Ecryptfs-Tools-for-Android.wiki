@@ -36,7 +36,7 @@ cd $AOSP_TREE
 external/efs-tools/integration/apply_patches.sh
 ----
 
-
+=== Build Emulator image ===
 * Setup build environment
 http://source.android.com/source/initializing.html
 
@@ -48,7 +48,7 @@ lunch aosp_x86-eng
 make -j8
 ----
 
-==== Enable ecryptfs in x86 Emulator kernel ====
+==== Enable ecryptfs in Emulator kernel ====
 * Get kernel source code
 [source,bash]
 ----
