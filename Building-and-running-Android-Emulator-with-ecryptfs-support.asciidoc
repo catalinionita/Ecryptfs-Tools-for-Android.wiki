@@ -53,7 +53,7 @@ lunch aosp_x86-eng
 make -j8
 ----
 
-==== Build the kernel with ecryptfs support ====
+==== Build kernel with ecryptfs support ====
 * Get kernel source code
 [source,bash]
 ----
@@ -68,7 +68,7 @@ git checkout android-goldfish-3.10
 make ARCH=x86_64 x86_64_defconfig
 ----
 
-* Edit and add the following to the kernel config (.config) file:
+* Edit and add the following to kernel config (.config) file:
 ----
 CONFIG_KEYS=y
 CONFIG_CRYPTO=y
@@ -83,7 +83,7 @@ CONFIG_CRYPTO_AES=y
 CONFIG_ECRYPT_FS=y
 ----
 
-* Build the kernel:
+* Build kernel
 ----
 export CROSS_COMPILE=$AOSP_TREE/prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9/bin/x86_64-linux-android-
 make ARCH=x86_64 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
