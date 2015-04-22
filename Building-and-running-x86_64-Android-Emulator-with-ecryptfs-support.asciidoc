@@ -66,7 +66,7 @@ git checkout android-goldfish-3.10
 * Create kernel build config
 [source,bash]
 ---- 
-make ARCH=x86_64 x86_64_defconfig
+make ARCH=x86_64 x86_64_emu_defconfig
 ----
 
 * Edit and add the following to kernel config (.config) file:
