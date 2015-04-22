@@ -69,7 +69,7 @@ git checkout android-goldfish-3.10
 make ARCH=x86_64 x86_64_emu_defconfig
 ----
 
-* Edit and add the following to kernel config (.config) file:
+* Edit and add the following to kernel config ($AOSP_TREE/goldfish-kernel/.config) file:
 ----
 CONFIG_KEYS=y
 CONFIG_CRYPTO=y
