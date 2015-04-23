@@ -99,20 +99,12 @@ make ARCH=x86_64 CC="${CROSS_COMPILE}gcc -mno-android" bzImage
 
 It will start a 7 inch emulator with multi-user support. See all emulator options at http://developer.android.com/tools/help/emulator.html
 	
-==== Testing ====
-* Check if ecryptfs module is active:
-[source,bash]
-----
-adb shell cat proc/kallsyms | grep ecryptfs
-----
-You should see output containing +ecryptfs_+. If not, the ecryptfs support was not compiled in the kernel.
-	
+==== Check if everything is fine ====
+
 * Run efs-tools tests:
 [source,bash]
 ----
-cd /$AOSP_TREE/external/efs-tools/test
-./testsuite.sh
-./vdc_tests.sh
+$AOSP_TREE/external/efs-tools/test/testsuite.sh
 ----
 
 ===== Checkout the graphical interface for encrypt/decrypt user data =====
