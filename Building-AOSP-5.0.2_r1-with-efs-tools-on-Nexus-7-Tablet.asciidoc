@@ -84,6 +84,7 @@ CONFIG_CRYPTO_AES=y
 CONFIG_ECRYPT_FS=y
 
 * Build the kernel:
+[source,bash]
 ----
 $ make -j8
 ----
