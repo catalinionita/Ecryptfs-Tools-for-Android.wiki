@@ -70,6 +70,7 @@ $ make tegra3_android_defconfig
 ----
 
 * Add the following to the kernel config:
+[source,bash]
 ----
 CONFIG_KEYS=y
 CONFIG_CRYPTO=y
@@ -82,6 +83,7 @@ CONFIG_CRYPTO_ECB=y
 CONFIG_CRYPTO_CBC=y
 CONFIG_CRYPTO_AES=y
 CONFIG_ECRYPT_FS=y
+----
 
 * Build the kernel:
 [source,bash]
