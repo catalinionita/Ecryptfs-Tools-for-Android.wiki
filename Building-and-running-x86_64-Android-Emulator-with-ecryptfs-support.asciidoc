@@ -84,6 +84,8 @@ CONFIG_CRYPTO_AES=y
 CONFIG_ECRYPT_FS=y
 ----
 
+* Disable SELinux support by commenting CONFIG_SECURITY_SELINUX in kernel config ($AOSP_TREE/goldfish-kernel/.config)
+
 * Build kernel
 ----
 export CROSS_COMPILE=$AOSP_TREE/prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9/bin/x86_64-linux-android-
@@ -106,43 +108,3 @@ It will start a 7 inch emulator with multi-user support. See all emulator option
 ----
 $AOSP_TREE/external/efs-tools/test/testsuite.sh
 ----
-
-===== Checkout the graphical interface for encrypt/decrypt user data =====
-
-* Go to Settings->Security.
-
-image::https://dl.dropboxusercontent.com/s/g27u36u9bxm9usm/0_set_sec.png[alt="Settings",height=400]
-
-* Set a PIN for the Screen Lock.
-
-image::https://dl.dropboxusercontent.com/s/e0yiblymd8fctny/1_screen_lock.png[alt="Screen Lock",height=400, align="left",float]
-
-image::https://dl.dropboxusercontent.com/s/u4k3w8e59itrty5/2_set_pin.png[alt="Set a PIN",height=400,align="right",float]
-
-* Then click on the "Encrypt my data" option. 
-
-image::https://dl.dropboxusercontent.com/s/cs850yytmnuddhx/3_encrypt_my_data.png[alt="Encrypt my data",height=400,align="left",float]
-
-* Follow the instructions:
-
-image::https://dl.dropboxusercontent.com/s/2gpgmimzegteoiy/4_encrypt.png[alt="Encrypt my data 2",height=400,align="left",float]
-
-* And encrypt your data.
-
-image::https://dl.dropboxusercontent.com/s/3lylwkcuu83jnih/5_enc_final.png[alt="Encrypt my data 3",height=400,align="left",float]
-
-* The phone will reboot and you will be asking for the encryption password in order to access further the phone.
-
-image::https://dl.dropboxusercontent.com/s/v6r75lb1ycazn33/6_decrypt_storage.png[alt="Encrypt my data 3",height=400,align="left",float]
-
-* The reverse action is also possible. So, in order to decrypt the user data, unlock the phone
-
-image::https://dl.dropboxusercontent.com/s/rxn7tesv0g415rc/7_unlock%20the%20phone.png[alt="Unlock the phone",height=400,align="left",float]
-
-* Go to Security Settings and click on "Decrypt my data" button. You can see here the status has been changed to Encrypted.
-
-image::https://dl.dropboxusercontent.com/s/0f9bpkb78qsonnj/8_device_with_data_encrypted.png[alt="Decrypt my data",height=400,align="left",float]
-
-* Then, follow the instructions:
-
-image::https://dl.dropboxusercontent.com/s/iewz5ba1cbn4hwt/9_decryption.png[alt="Decrypt my data 2",height=400,align="left",float]
